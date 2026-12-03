@@ -28,7 +28,7 @@ jobs:
       EMAIL_JEFE: ${{ vars.EMAIL_JEFE }}
       ROL_EXISTENTE: ${{ vars.ROL_EXISTENTE }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Revisar que la configuracion este completa
         id: config
