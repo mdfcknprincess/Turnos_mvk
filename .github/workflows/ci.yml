@@ -15,8 +15,8 @@ jobs:
     name: CloudFormation (cfn-lint)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: pip install cfn-lint
@@ -27,8 +27,8 @@ jobs:
     name: Pruebas (historias de usuario + auditoria de permisos)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - run: pip install pyyaml
@@ -38,7 +38,7 @@ jobs:
     name: Imagen Docker (construir y arrancar)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker build -f app/Dockerfile -t soporte-ti .
       - name: Arrancar el contenedor y comprobar que responde
         run: |
@@ -54,8 +54,8 @@ jobs:
       run:
         working-directory: iac/terraform
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: '1.9.8'
       - run: terraform fmt -check -diff
@@ -66,7 +66,7 @@ jobs:
     name: DevSecOps (secretos e imagen)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Buscar llaves o contrasenas en el codigo (Gitleaks)
         run: |
           docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.18.4 \

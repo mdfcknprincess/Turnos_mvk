@@ -28,7 +28,7 @@ jobs:
       EMAIL_JEFE: ${{ vars.EMAIL_JEFE }}
       ROL_EXISTENTE: ${{ vars.ROL_EXISTENTE }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Revisar que la configuracion este completa
         id: config
@@ -42,7 +42,7 @@ jobs:
             echo "lista=si" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.config.outputs.lista == 'si'
         with:
           python-version: '3.12'
@@ -51,7 +51,7 @@ jobs:
         if: steps.config.outputs.lista == 'si'
         run: pip install pyyaml && python -m unittest discover -s tests
 
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@v6
         if: steps.config.outputs.lista == 'si'
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
