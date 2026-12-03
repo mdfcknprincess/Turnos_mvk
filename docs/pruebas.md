@@ -1,6 +1,6 @@
 # Pruebas y resultados
 
-**Resultado:** las 56 pruebas automáticas pasan y la versión 1 completó el recorrido de extremo a extremo, la prueba de carga y la prueba de concurrencia. **Falta** repetir esas tres pruebas contra la versión final desplegada en AWS y registrar el resultado en la [sección 5](#5-versión-final-en-aws-por-completar).
+**Resultado:** las 68 pruebas automáticas pasan y la versión 1 completó el recorrido de extremo a extremo, la prueba de carga y la prueba de concurrencia. **Falta** repetir esas tres pruebas contra la versión final desplegada en AWS y registrar el resultado en la [sección 5](#5-versión-final-en-aws-por-completar).
 
 > Las salidas de este documento son de una **ejecución de referencia del 16 de noviembre de 2026**, en un computador con Linux y Python 3.13, con la versión 1 corriendo en local. Cada integrante puede repetirlas con los mismos comandos. Antes de sustentar, reemplácenlas por las salidas obtenidas en su propio entorno.
 
@@ -25,7 +25,7 @@ python3 -m unittest discover -s tests
 ```
 
 ```
-Ran 56 tests in 0.698s
+Ran 68 tests in 1.110s
 
 OK
 ```
@@ -44,6 +44,9 @@ OK
 | Código de las funciones | `CodigoDeLasLambdas` | 2 | El código compila y no supera 4.096 caracteres |
 | Auditoría de permisos | `AuditoriaDePermisos` | 8 | Un rol por función, sin comodines, nadie puede borrar tickets |
 | Versión 1 | `AppV1` | 7 | Flujo completo por HTTP y 40 tickets simultáneos sin pérdidas |
+| Terraform · estructura del lab | `EstructuraDelLab` | 6 | Solo dos recursos («2 to add»), output `url`, región como variable, tags por `default_tags` |
+| Terraform · revisión antes de aplicar | `RevisionAntesDeAplicar` | 5 | Sin credenciales, sin SSH abierto, sin `"*"`, tipo de instancia acotado, disco cifrado e IMDSv2 |
+| Terraform · estado | `EstadoFueraDeGit` | 1 | `.gitignore` excluye `*.tfstate`, `.terraform/` y `terraform.tfvars` |
 
 ## 3. Versión 1: recorrido de extremo a extremo
 

@@ -1,0 +1,5 @@
+# Copiar como terraform.tfvars y completar. terraform.tfvars NO se sube a Git.
+equipo   = "mi-equipo"
+repo_url = "https://github.com/<usuario>/<repo>.git"
+# En AWS Academy (Learner Lab), para entrar por Session Manager:
+# perfil_instancia = "LabInstanceProfile"

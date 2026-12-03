@@ -6,6 +6,7 @@ Hay dos plantillas. Cada una crea un stack independiente.
 |---|---|---|---|
 | [`main.yaml`](main.yaml) | **La versión final**, sin servidores: API, 7 funciones, cola, tabla, notificaciones, página, tablero y alarma | `gtn-<equipo>` | ≈ 0,9 USD |
 | [`servidor.yaml`](servidor.yaml) | La versión 1 (hito «Servicio en línea»): un servidor EC2 que construye y ejecuta la imagen Docker de `app/` | `gtn-<equipo>-servidor` | ≈ 11,9 USD |
+| [`terraform/`](terraform/) | La misma versión 1, escrita en **Terraform** (Lab 06 · semana 11) | estado en `terraform.tfstate`, fuera de Git | ≈ 11,9 USD |
 
 `main.yaml` está organizado por capas, cada una en su sección: **datos** (DynamoDB), **mensajería** (SQS y SNS), **seguridad** (roles IAM), **cómputo** (Lambda), **API** (API Gateway), **frontend** (S3) y **observabilidad** (registros, alarma y tablero). No hay capa de red porque la versión final no usa VPC.
 

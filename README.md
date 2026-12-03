@@ -39,7 +39,7 @@ Explicación del patrón cola: [docs/patron-cola.md](docs/patron-cola.md)
 |---|---|---|
 | Hito | Servicio en línea (semanas 6–7) | Arquitectura y automatización (semanas 9–12) |
 | Dónde corre | Contenedor Docker en la EC2 del proyecto, desplegado por **Jenkins** | Lambda, SQS, DynamoDB, SNS |
-| Código / plantilla | [`app/`](app/) · [`Jenkinsfile`](Jenkinsfile) · [`iac/servidor.yaml`](iac/servidor.yaml) | [`iac/main.yaml`](iac/main.yaml) |
+| Código / plantilla | [`app/`](app/) · [`Jenkinsfile`](Jenkinsfile) · [`iac/servidor.yaml`](iac/servidor.yaml) · [`iac/terraform/`](iac/terraform/) | [`iac/main.yaml`](iac/main.yaml) |
 | Costo encendida todo el mes | ≈ USD 11,9 | ≈ USD 0,9 |
 
 La página y la API son las mismas en las dos versiones.
@@ -55,6 +55,8 @@ La página y la API son las mismas en las dos versiones.
 | Notificaciones | DynamoDB Streams + SNS filtrado | SES | SES en modo prueba exige verificar cada destinatario |
 | Permisos | Un rol IAM por función | Un rol compartido | Mínimo privilegio; ninguna función puede borrar tickets |
 | Infraestructura | Un solo template de CloudFormation | Stacks anidados | El curso exige un único comando de despliegue |
+| IaC de la versión 1 | Terraform (además de CloudFormation) | Migrar todo a Terraform | Lab 06; la versión final es solo AWS y CloudFormation no exige archivo de estado |
+| Seguridad en el pipeline | Gitleaks + Trivy + revisión de IaC | Auditar solo al final | Un secreto o una vulnerabilidad se detienen antes de producción |
 
 ## 💰 Costos
 
@@ -72,7 +74,8 @@ Seguridad y auditoría de permisos: [docs/seguridad.md](docs/seguridad.md).
 
 1. **Local:** `cd app && docker compose up --build` → `http://localhost` (sin Docker: `python3 app/server.py` → `http://localhost:8080`)
 2. **AWS, versión final:** `./scripts/deploy.sh <equipo> <correo-del-jefe>` (en AWS Academy agregar `LabRole` al final). Detalle, detener y destruir: [iac/README.md](iac/README.md)
-3. **Instancia con Jenkins:** el [`Jenkinsfile`](Jenkinsfile) valida la IaC con `cfn-lint`, corre las pruebas, construye la imagen Docker y la despliega en la instancia con `docker compose`.
+3. **Instancia con Jenkins:** el [`Jenkinsfile`](Jenkinsfile) consulta GitHub cada ~2 minutos, busca secretos (Gitleaks), valida la IaC (`cfn-lint` y `terraform validate`), corre las pruebas, construye y escanea la imagen (Trivy) y la despliega con `docker compose`. Flujo, CALMS y métricas DORA: [docs/devops.md](docs/devops.md)
+4. **Versión 1 con Terraform (Lab 06):** `cd iac/terraform && terraform init && terraform plan && terraform apply` → `terraform output url`. Detalle: [iac/terraform/README.md](iac/terraform/README.md)
 
 Después del primer despliegue el jefe recibe un correo de AWS para **confirmar la suscripción**; sin confirmarla no llegan las alertas.
 
@@ -80,7 +83,7 @@ Después del primer despliegue el jefe recibe un correo de AWS para **confirmar 
 
 ```bash
 pip install pyyaml
-python3 -m unittest discover -s tests       # 56 pruebas automáticas
+python3 -m unittest discover -s tests       # 68 pruebas automáticas
 ./scripts/demo.sh <ApiUrl>                  # recorrido de extremo a extremo
 ./scripts/prueba-carga.sh <ApiUrl> 60 5     # ningún ticket aceptado se pierde
 ```
@@ -93,7 +96,8 @@ Resultados y capturas: [docs/pruebas.md](docs/pruebas.md) · evidencias de hitos
 |---|---|---|
 | 5 | Ficha del caso | Este README |
 | 6–7 | Servicio en línea | [`app/`](app/), [`Jenkinsfile`](Jenkinsfile), [app/README.md](app/README.md) |
-| 9–10 | Arquitectura (Nota 2) | [docs/arquitectura.png](docs/arquitectura.png), [docs/decisiones.md](docs/decisiones.md) |
-| 11–12 | Automatización | [`iac/main.yaml`](iac/main.yaml), [`Jenkinsfile`](Jenkinsfile), [`.github/workflows/`](.github/workflows/) |
+| 9 | Arquitectura (Nota 2) | [docs/arquitectura.png](docs/arquitectura.png), [docs/decisiones.md](docs/decisiones.md) (pilares calificados 1–3, diagrama objetivo) |
+| 10 | DevOps y Jenkins | [`Jenkinsfile`](Jenkinsfile), [docs/devops.md](docs/devops.md) (CALMS, cinco pasos, DORA, DevSecOps) |
+| 11 | Infraestructura como código | [`iac/main.yaml`](iac/main.yaml), [`iac/terraform/`](iac/terraform/), [`.github/workflows/`](.github/workflows/) |
 | 13–14 | Seguridad y costos | [docs/seguridad.md](docs/seguridad.md), [docs/costos.md](docs/costos.md) |
 | 16 | Cierre | [docs/presentacion.pdf](docs/presentacion.pdf), [docs/pruebas.md](docs/pruebas.md) |
