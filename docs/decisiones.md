@@ -15,8 +15,8 @@ Cada decisión responde a una historia de [historias.md](historias.md) y sigue e
 | ADR-09 | SLA con una regla programada | HU-EX-01 |
 | ADR-10 | Sin autenticación en esta versión (riesgo aceptado) | — |
 | ADR-11 | De un servidor con Docker a serverless | HU-NF-08, HU-NF-01 |
-| ADR-12 | Terraform para la versión 1, CloudFormation para la final | HU-NF-04 |
-| ADR-13 | Seguridad dentro del pipeline (DevSecOps) | HU-NF-05 |
+| ADR-12 | Terraform para la versión 1, CloudFormation para la final | HU-NF-12, HU-NF-04 |
+| ADR-13 | Seguridad dentro del pipeline (DevSecOps) | HU-NF-11 |
 
 ---
 

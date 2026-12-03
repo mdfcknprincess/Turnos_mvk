@@ -57,11 +57,17 @@ pipeline {
     }
     stage('Publicar') {
       // Registro local: la imagen aprobada queda etiquetada con el numero de build.
-      // Volver a una version anterior: docker tag gtn-app:<N> gtn-app:latest && docker compose up -d
       steps { sh 'docker image ls $IMAGEN' }
     }
     stage('Desplegar') {
-      steps { sh 'cd app && docker compose up -d --build' }
+      // Reemplaza el contenedor que dejo el arranque de la instancia (mismo nombre, puerto y volumen:
+      // los tickets se conservan). No usa docker compose porque Amazon Linux 2023 no lo trae.
+      // Volver a una version anterior: cambiar $VERSION por el numero de un build verde anterior.
+      steps {
+        sh '''docker rm -f soporte-ti 2>/dev/null || true
+              docker run -d --name soporte-ti --restart unless-stopped -p 80:8080 \
+                -v soporte-datos:/data $IMAGEN:$VERSION'''
+      }
     }
     stage('Verificar') {
       steps { sh 'sleep 5 && curl -fsS http://localhost/salud' }

@@ -20,7 +20,7 @@ Cómo se lleva un cambio de una línea de código hasta la mesa de ayuda en prod
 | **2 · Construir** | `docker build` de la imagen `gtn-app` | Se empaqueta la plantilla (el código de las funciones va dentro) |
 | **3 · Probar** | Gitleaks · cfn-lint · `terraform validate` · pruebas unitarias · Trivy sobre la imagen | Mismas pruebas en el CI (`ci.yml`), que corre en cada pull request |
 | **4 · Publicar** | La imagen aprobada queda en el registro local con la etiqueta del build (`gtn-app:<N>`) | La versión queda en el historial del stack de CloudFormation |
-| **5 · Desplegar** | `docker compose up -d` y verificación de `/salud` | `scripts/deploy.sh` y prueba de extremo a extremo contra lo desplegado (`cd.yml`) |
+| **5 · Desplegar** | `docker run` de la imagen aprobada en lugar del contenedor anterior (los tickets se conservan en el volumen) y verificación de `/salud` | `scripts/deploy.sh` y prueba de extremo a extremo contra lo desplegado (`cd.yml`) |
 
 Los pasos 1 a 3 son **integración continua** (CI); los pasos 4 y 5, **despliegue continuo** (CD). Usamos *despliegue* continuo y no solo *entrega* continua: si todo pasa, el cambio llega a producción sin que nadie apruebe a mano. La aprobación humana está antes, en la revisión del pull request.
 
@@ -49,12 +49,12 @@ Cómo las medimos con lo que ya tenemos, sin herramientas extra.
 | **Tasa de fallas** | Despliegues que obligaron a revertir ÷ despliegues totales | — | [completar] |
 | **Tiempo de recuperación** | Desde que se detecta la falla hasta el build verde siguiente (revertir el commit) | — | [completar: ~X minutos] |
 
-Volver atrás en la versión 1 sin esperar un build: `docker tag gtn-app:<N-anterior> gtn-app:latest && cd app && docker compose up -d --no-build`.
+Volver atrás en la versión 1 sin esperar un build: `docker rm -f soporte-ti && docker run -d --name soporte-ti --restart unless-stopped -p 80:8080 -v soporte-datos:/data gtn-app:<N-anterior>`.
 
 ## 4. Configurar Jenkins (Lab 05)
 
-1. Instalar Jenkins en la instancia, agregarlo al grupo `docker` (`sudo usermod -aG docker jenkins`) y reiniciarlo.
-2. Abrir el puerto **8080** en el grupo de seguridad **solo para la IP del equipo**, no para `0.0.0.0/0`.
+1. Jenkins se instala solo con Terraform: `instalar_jenkins = true` y `ip_admin = "<su IP>/32"` en `iac/terraform/terraform.tfvars`. El script de arranque instala Java, Jenkins y pip, agrega Jenkins al grupo `docker` y escribe la clave inicial en el log de consola (`terraform output jenkins_clave_inicial`).
+2. El puerto **8080** queda abierto **solo para la IP del equipo**; una prueba automática impide abrirlo a `0.0.0.0/0`.
 3. *New Item → Pipeline*, nombre `clasegtn`. *Pipeline script from SCM → Git*, URL del fork, rama `main`, *Script Path* `Jenkinsfile`.
 4. *Build Now* una vez: a partir de ahí el `triggers { pollSCM(...) }` del `Jenkinsfile` queda activo solo.
 5. Probar: editar el título en `frontend/index.html` desde GitHub, esperar dos minutos y recargar `http://<IP>`.

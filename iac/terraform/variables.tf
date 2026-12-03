@@ -64,3 +64,20 @@ variable "perfil_instancia" {
   type        = string
   default     = ""
 }
+
+variable "instalar_jenkins" {
+  description = "true: ademas instala Jenkins (Lab 05) en la misma instancia. Use t3.small: Jenkins no cabe en 1 GB"
+  type        = bool
+  default     = false
+}
+
+variable "ip_admin" {
+  description = "IP publica de quien administra Jenkins, en formato CIDR (ej. 181.50.10.20/32). Solo esa IP ve el puerto 8080"
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.ip_admin == "" || (can(cidrhost(var.ip_admin, 0)) && var.ip_admin != "0.0.0.0/0")
+    error_message = "Use su IP con /32, por ejemplo 181.50.10.20/32. No se permite 0.0.0.0/0."
+  }
+}

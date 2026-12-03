@@ -1,6 +1,6 @@
 # Pruebas y resultados
 
-**Resultado:** las 68 pruebas automáticas pasan y la versión 1 completó el recorrido de extremo a extremo, la prueba de carga y la prueba de concurrencia. **Falta** repetir esas tres pruebas contra la versión final desplegada en AWS y registrar el resultado en la [sección 5](#5-versión-final-en-aws-por-completar).
+**Resultado:** las 69 pruebas automáticas pasan y la versión 1 completó el recorrido de extremo a extremo, la prueba de carga y la prueba de concurrencia. **Falta** repetir esas tres pruebas contra la versión final desplegada en AWS y registrar el resultado en la [sección 5](#5-versión-final-en-aws-por-completar).
 
 > Las salidas de este documento son de una **ejecución de referencia del 16 de noviembre de 2026**, en un computador con Linux y Python 3.13, con la versión 1 corriendo en local. Cada integrante puede repetirlas con los mismos comandos. Antes de sustentar, reemplácenlas por las salidas obtenidas en su propio entorno.
 
@@ -25,7 +25,7 @@ python3 -m unittest discover -s tests
 ```
 
 ```
-Ran 68 tests in 1.110s
+Ran 69 tests in 1.178s
 
 OK
 ```
@@ -45,7 +45,7 @@ OK
 | Auditoría de permisos | `AuditoriaDePermisos` | 8 | Un rol por función, sin comodines, nadie puede borrar tickets |
 | Versión 1 | `AppV1` | 7 | Flujo completo por HTTP y 40 tickets simultáneos sin pérdidas |
 | Terraform · estructura del lab | `EstructuraDelLab` | 6 | Solo dos recursos («2 to add»), output `url`, región como variable, tags por `default_tags` |
-| Terraform · revisión antes de aplicar | `RevisionAntesDeAplicar` | 5 | Sin credenciales, sin SSH abierto, sin `"*"`, tipo de instancia acotado, disco cifrado e IMDSv2 |
+| Terraform · revisión antes de aplicar | `RevisionAntesDeAplicar` | 6 | Sin credenciales, sin SSH abierto, Jenkins solo para la IP del administrador, sin `"*"`, tipo de instancia acotado, disco cifrado e IMDSv2 |
 | Terraform · estado | `EstadoFueraDeGit` | 1 | `.gitignore` excluye `*.tfstate`, `.terraform/` y `terraform.tfvars` |
 
 ## 3. Versión 1: recorrido de extremo a extremo
@@ -120,7 +120,7 @@ Diana y Carlos tienen la cola abierta. Diana toma el ticket. Carlos, que todaví
 
 ## 5. Versión final en AWS (por completar)
 
-Ejecutar con el entorno desplegado y pegar el resultado. Las capturas van en `docs/img/`.
+Ejecutar con el entorno desplegado y pegar el resultado. Las pruebas 1, 2, 3, 6 y 7 las corre de una vez `./scripts/verificar-aws.sh <equipo>`, que deja el detalle en `evidencias/resultados-aws.md`. Las capturas van en `evidencias/`. Paso a paso: [GUIA.md](../GUIA.md).
 
 | # | Prueba | Cómo | Resultado esperado | Resultado obtenido |
 |---|---|---|---|---|

@@ -1,6 +1,8 @@
 # 🏷️ [NOMBRE DEL EQUIPO] — Proyecto 10: Turnos y cola de soporte TI
 
 > Curso **GTN-2026-2** · Gestión de Tecnologías en la Nube
+>
+> **¿Van a desplegar o probar?** Sigan [GUIA.md](GUIA.md): despliegue en AWS Academy, pruebas, Jenkins, Terraform y qué completar.
 
 Mesa de ayuda en AWS que reemplaza la atención por correo. El usuario reporta un incidente desde una página web, el ticket entra por una **cola asincrónica (SQS)**, los agentes lo atienden en orden de llegada, el usuario recibe un correo en cada cambio de estado y el jefe ve las métricas y recibe una alerta si un ticket pasa **24 horas sin atención**.
 
@@ -75,7 +77,8 @@ Seguridad y auditoría de permisos: [docs/seguridad.md](docs/seguridad.md).
 1. **Local:** `cd app && docker compose up --build` → `http://localhost` (sin Docker: `python3 app/server.py` → `http://localhost:8080`)
 2. **AWS, versión final:** `./scripts/deploy.sh <equipo> <correo-del-jefe>` (en AWS Academy agregar `LabRole` al final). Detalle, detener y destruir: [iac/README.md](iac/README.md)
 3. **Instancia con Jenkins:** el [`Jenkinsfile`](Jenkinsfile) consulta GitHub cada ~2 minutos, busca secretos (Gitleaks), valida la IaC (`cfn-lint` y `terraform validate`), corre las pruebas, construye y escanea la imagen (Trivy) y la despliega con `docker compose`. Flujo, CALMS y métricas DORA: [docs/devops.md](docs/devops.md)
-4. **Versión 1 con Terraform (Lab 06):** `cd iac/terraform && terraform init && terraform plan && terraform apply` → `terraform output url`. Detalle: [iac/terraform/README.md](iac/terraform/README.md)
+4. **Versión 1 con Terraform (Labs 05 y 06):** `cd iac/terraform && terraform init && terraform plan && terraform apply` → `terraform output url`. Con `instalar_jenkins = true` la misma instancia trae Jenkins listo. Detalle: [iac/terraform/README.md](iac/terraform/README.md)
+5. **Probar en AWS:** `./scripts/verificar-aws.sh <equipo>` corre las pruebas contra lo desplegado y guarda los resultados en `evidencias/resultados-aws.md`
 
 Después del primer despliegue el jefe recibe un correo de AWS para **confirmar la suscripción**; sin confirmarla no llegan las alertas.
 
@@ -83,7 +86,7 @@ Después del primer despliegue el jefe recibe un correo de AWS para **confirmar 
 
 ```bash
 pip install pyyaml
-python3 -m unittest discover -s tests       # 68 pruebas automáticas
+python3 -m unittest discover -s tests       # 69 pruebas automáticas
 ./scripts/demo.sh <ApiUrl>                  # recorrido de extremo a extremo
 ./scripts/prueba-carga.sh <ApiUrl> 60 5     # ningún ticket aceptado se pierde
 ```
