@@ -6,6 +6,12 @@
 # Docker Hub, pero sin su limite de descargas anonimas, que suele afectar a los servidores en la nube.
 FROM public.ecr.aws/docker/library/python:3.12-slim
 
+# Parches de seguridad del sistema base: la imagen oficial puede ir unos dias atrasada y
+# Trivy (etapa DevSecOps del pipeline) detiene el despliegue si hay vulnerabilidades altas con parche
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
+
 # Usuario sin privilegios: la app no corre como root dentro del contenedor
 RUN useradd --system --uid 10001 --no-create-home app \
  && mkdir /data && chown app /data
