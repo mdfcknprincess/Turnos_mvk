@@ -5,3 +5,13 @@ __pycache__/
 .env
 # Base de datos local de la version 1
 *.db
+# Terraform: el estado puede contener secretos y la carpeta .terraform se descarga con init
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+terraform.tfvars
+# Reportes de los escaneres de seguridad del pipeline
+trivy-*.json
+gitleaks-*.json

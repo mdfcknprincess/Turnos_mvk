@@ -46,3 +46,33 @@ jobs:
           for i in $(seq 1 20); do curl -fs http://localhost:8080/salud && break; sleep 1; done
           ./scripts/demo.sh http://localhost:8080
           docker logs soporte-ti
+
+  terraform:
+    name: Terraform (fmt y validate)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: iac/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.9.8'
+      - run: terraform fmt -check -diff
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
+  seguridad:
+    name: DevSecOps (secretos e imagen)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buscar llaves o contrasenas en el codigo (Gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.18.4 \
+            detect --source /repo --no-git --redact --exit-code 1
+      - run: docker build -f app/Dockerfile -t soporte-ti .
+      - name: Vulnerabilidades altas o criticas en la imagen (Trivy)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.56.2 \
+            image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed soporte-ti
