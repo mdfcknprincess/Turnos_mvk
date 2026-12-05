@@ -32,11 +32,12 @@ data "aws_ssm_parameter" "al2023" {
 }
 
 # ----------------------------------------------------------------- RED
-# VPC por defecto. Solo se abre el 80 (pagina y API). No se abre SSH (22):
-# para diagnosticar se usa Session Manager o el log de consola.
+# VPC por defecto. Se abre el 80 (pagina y API) y, solo si se instala Jenkins, el 8080
+# unicamente para la IP de quien lo administra. No se abre SSH (22): para diagnosticar
+# se usa Session Manager o el log de consola.
 resource "aws_security_group" "web" {
   name        = "gtn-${var.equipo}-tf"
-  description = "Mesa de Soporte TI v1 (Terraform) - solo HTTP entrante"
+  description = "Mesa de Soporte TI v1 (Terraform) - HTTP y Jenkins opcional"
 
   ingress {
     description = "Pagina web y API"
@@ -44,6 +45,18 @@ resource "aws_security_group" "web" {
     to_port     = 80
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # Jenkins (Lab 05): nunca abierto a todo internet, solo a var.ip_admin
+  dynamic "ingress" {
+    for_each = var.instalar_jenkins && var.ip_admin != "" ? [var.ip_admin] : []
+    content {
+      description = "Jenkins, solo para quien lo administra"
+      from_port   = 8080
+      to_port     = 8080
+      protocol    = "tcp"
+      cidr_blocks = [ingress.value]
+    }
   }
 
   egress {
@@ -70,7 +83,7 @@ resource "aws_instance" "web" {
   }
 
   root_block_device {
-    volume_size           = 8
+    volume_size           = var.instalar_jenkins ? 16 : 8 # Jenkins y sus imagenes necesitan espacio
     volume_type           = "gp3"
     encrypted             = true
     delete_on_termination = true
@@ -89,6 +102,16 @@ resource "aws_instance" "web" {
     docker build -f app/Dockerfile -t soporte-ti .
     docker run -d --name soporte-ti --restart unless-stopped -p 80:8080 -v soporte-datos:/data soporte-ti
     echo "Mesa de Soporte TI v1 (Terraform) en marcha"
+    %{if var.instalar_jenkins~}
+    # ---- Jenkins (Lab 05). Va despues de la app: si algo falla aqui, la pagina sigue arriba
+    dnf install -y java-21-amazon-corretto-headless python3-pip
+    curl -fsSL -o /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/rpm-stable/jenkins.repo
+    dnf install -y jenkins
+    usermod -aG docker jenkins
+    systemctl enable --now jenkins
+    for i in $(seq 1 60); do [ -f /var/lib/jenkins/secrets/initialAdminPassword ] && break; sleep 5; done
+    echo "JENKINS_CLAVE_INICIAL=$(cat /var/lib/jenkins/secrets/initialAdminPassword)" > /dev/console
+    %{endif~}
   EOF
 
   tags = { Name = "gtn-${var.equipo}-tf" }

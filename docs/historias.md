@@ -10,7 +10,7 @@ Las cinco épicas del enunciado (HU-01 a HU-05) se descomponen aquí en historia
 |---|---|
 | Servicio en línea (sem 6–7) | HU-01.1 · HU-02.1 · HU-02.2 · HU-03.1 · HU-04.1 · HU-NF-08 |
 | Arquitectura (sem 9–10) | HU-NF-01 · HU-NF-02 · HU-NF-03 |
-| Automatización (sem 11–12) | HU-01.2 · HU-05.1 · HU-NF-04 · HU-NF-07 · HU-NF-09 |
+| Automatización (sem 11–12) | HU-01.2 · HU-05.1 · HU-NF-04 · HU-NF-07 · HU-NF-09 · HU-NF-11 · HU-NF-12 |
 | Seguridad y costos (sem 13–14) | HU-NF-05 · HU-NF-06 · HU-NF-10 |
 | Sustentación (sem 16) | HU-EX-01 |
 
@@ -169,8 +169,9 @@ Hito: Automatización (sem 11–12) · Épica: requisito del curso · Evidencia:
 
 **Como** equipo, **quiero** que cada cambio se valide y se despliegue solo, **para** no depender de pasos manuales.
 
-- **Dado** un pull request, **cuando** se abre, **entonces** corren `cfn-lint`, las pruebas automáticas y la construcción de la imagen Docker.
+- **Dado** un pull request, **cuando** se abre, **entonces** corren `cfn-lint`, `terraform validate`, las pruebas automáticas y la construcción de la imagen Docker.
 - **Dado** un cambio fusionado en `main`, **cuando** están configuradas las credenciales, **entonces** se despliega la infraestructura y la página.
+- **Dado** un commit en `main`, **cuando** pasan unos 2 minutos, **entonces** Jenkins lo detecta solo (Poll SCM), lo prueba y lo despliega en la instancia sin que nadie entre por SSH.
 
 ### HU-NF-10 · Informe de costos optimizado
 Hito: Seguridad y costos (sem 13–14) · Épica: requisito del curso · Evidencia: [costos.md](costos.md)
@@ -178,3 +179,22 @@ Hito: Seguridad y costos (sem 13–14) · Épica: requisito del curso · Evidenc
 **Como** jefe, **quiero** un informe con el costo mensual y las optimizaciones aplicadas, **para** decidir con cifras.
 
 - **Dado** el entorno desplegado, **cuando** leo el informe, **entonces** veo el costo por servicio, la comparación con las alternativas y el costo real en Cost Explorer.
+
+### HU-NF-11 · Seguridad dentro del pipeline
+Hito: Automatización (sem 11–12) · Épica: requisito del curso · Prueba: trabajo `seguridad` de `.github/workflows/ci.yml` y etapas *Secretos* y *Escanear imagen* del `Jenkinsfile` · Decisión: ADR-13
+
+**Como** equipo, **quiero** que el pipeline revise secretos y vulnerabilidades en cada cambio, **para** que un error de seguridad no llegue a producción.
+
+- **Dado** un commit con una llave o contraseña, **cuando** corre el pipeline, **entonces** Gitleaks lo detiene antes de construir.
+- **Dado** una imagen con una vulnerabilidad alta o crítica que ya tiene parche, **cuando** corre el pipeline, **entonces** Trivy lo detiene antes de publicar y desplegar.
+- **Dado** que una etapa falla, **cuando** termina el pipeline, **entonces** el sitio público sigue con la versión anterior.
+
+### HU-NF-12 · Servidor reproducible con Terraform
+Hito: Automatización (sem 11–12) · Épica: requisito del curso · Prueba: `tests/test_terraform.py` · Evidencia: [`iac/terraform/`](../iac/terraform/) · Decisión: ADR-12
+
+**Como** equipo, **quiero** el servidor de la versión 1 escrito en Terraform, **para** levantarlo, destruirlo y recrearlo con un comando y revisar cada cambio antes de aplicarlo.
+
+- **Dado** una cuenta sin el servidor, **cuando** ejecuto `terraform plan`, **entonces** dice `Plan: 2 to add, 0 to change, 0 to destroy`.
+- **Dado** `terraform apply`, **cuando** pasan 2 o 3 minutos, **entonces** la URL de `terraform output url` muestra la mesa de ayuda.
+- **Dado** `terraform destroy` y otro `terraform apply`, **cuando** termina, **entonces** el entorno vuelve idéntico.
+- **Dado** el código Terraform, **cuando** se revisa, **entonces** no tiene credenciales, no abre SSH, no usa permisos con `*`, no abre Jenkins a todo internet y su estado no se sube a Git.

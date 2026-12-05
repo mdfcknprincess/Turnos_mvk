@@ -25,8 +25,8 @@ TIPOS_PERMITIDOS = {'t3.micro', 't3.small', 't2.micro'}
 
 
 def bloques(tipo):
-    """Devuelve el cuerpo de cada bloque `tipo { ... }` contando llaves."""
-    for m in re.finditer(r'\b' + tipo + r'\s*\{', CODIGO):
+    """Devuelve el cuerpo de cada bloque `tipo { ... }` o `dynamic "tipo" { ... }` contando llaves."""
+    for m in re.finditer(r'(?:\b' + tipo + r'|dynamic\s+"' + tipo + r'")\s*\{', CODIGO):
         nivel, i = 1, m.end()
         while nivel and i < len(CODIGO):
             nivel += {'{': 1, '}': -1}.get(CODIGO[i], 0)
@@ -74,6 +74,13 @@ class RevisionAntesDeAplicar(unittest.TestCase):
             with self.subTest(regla=cuerpo.strip()[:40]):
                 self.assertFalse(desde <= 22 <= hasta, 'el puerto 22 no debe abrirse')
                 self.assertNotRegex(cuerpo, r'protocol\s*=\s*"-1"', 'ingreso de todo el trafico')
+
+    def test_jenkins_solo_para_la_ip_del_administrador(self):
+        reglas = [c for c in bloques('ingress') if re.search(r'from_port\s*=\s*8080', c)]
+        self.assertTrue(reglas, 'no hay regla para Jenkins')
+        for cuerpo in reglas:
+            self.assertNotIn('0.0.0.0/0', cuerpo)
+        self.assertRegex(ARCHIVOS['variables.tf'], r'var\.ip_admin\s*!=\s*"0\.0\.0\.0/0"')
 
     def test_sin_permisos_con_comodin(self):
         self.assertNotRegex(CODIGO, r'"?Action"?\s*[:=]\s*"\*"')

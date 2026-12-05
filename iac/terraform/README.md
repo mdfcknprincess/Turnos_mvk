@@ -5,7 +5,7 @@ El mismo servidor de [`../servidor.yaml`](../servidor.yaml), escrito en Terrafor
 | Archivo | Qué contiene |
 |---|---|
 | [`versions.tf`](versions.tf) | Versión de Terraform y del proveedor de AWS. Backend S3 comentado para trabajo en equipo |
-| [`variables.tf`](variables.tf) | Región, equipo, repositorio, rama, tipo de instancia (limitado a tipos pequeños) |
+| [`variables.tf`](variables.tf) | Región, equipo, repositorio, rama, tipo de instancia (limitado a tipos pequeños) y Jenkins opcional (`instalar_jenkins`, `ip_admin`) |
 | [`main.tf`](main.tf) | Proveedor, imagen Amazon Linux 2023, grupo de seguridad (solo puerto 80) e instancia |
 | [`outputs.tf`](outputs.tf) | `url`, `instancia_id` y el comando para ver el log de arranque |
 | [`terraform.tfvars.example`](terraform.tfvars.example) | Plantilla de valores. Se copia como `terraform.tfvars`, que no se sube a Git |
@@ -33,6 +33,18 @@ terraform plan        # leer: Plan: 2 to add, 0 to change, 0 to destroy
 terraform apply
 terraform output url  # responde a los 2-3 minutos
 ```
+
+### Con Jenkins en la misma instancia (Lab 05)
+
+Agregar a `terraform.tfvars`:
+
+```hcl
+tipo_instancia   = "t3.small"           # Jenkins no cabe en 1 GB de memoria
+instalar_jenkins = true
+ip_admin         = "181.50.10.20/32"    # la IP pública de su navegador (https://checkip.amazonaws.com)
+```
+
+El arranque instala además Java 21, Jenkins y pip, agrega Jenkins al grupo `docker`, abre el 8080 **solo para `ip_admin`** y deja la clave inicial en el log de consola (`terraform output jenkins_clave_inicial`). El plan sigue siendo de dos recursos. Configurar el pipeline: [GUIA.md](../../GUIA.md), paso 5.
 
 **Verificar:** el plan crea dos recursos y no destruye ninguno; en la consola de EC2 aparece `gtn-<equipo>-tf`, que nadie creó a mano; la URL muestra la mesa de ayuda.
 
