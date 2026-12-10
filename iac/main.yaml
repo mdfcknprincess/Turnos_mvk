@@ -653,7 +653,8 @@ Resources:
           TABLE: !Ref TablaTickets
       Code:
         ZipFile: |
-          import os, time, boto3, cfnresponse
+          import os, time, boto3
+          import cfnresponse
           from datetime import datetime, timezone, timedelta
           # (titulo, categoria, prioridad, email, creado hace h, tomado tras h, resuelto tras h, agente)
           D = [
@@ -709,6 +710,7 @@ Resources:
     DependsOn: NotificarDesdeStream
     Properties:
       ServiceToken: !GetAtt FnSemilla.Arn
+      ServiceTimeout: 300   # si la funcion no responde, falla en 5 min y no en 1 hora
       Version: '1'
 
   # ===== CAPA DE API (HTTP API: ~70% mas barata que REST API) =====

@@ -123,6 +123,15 @@ class RequisitosDelCurso(unittest.TestCase):
 
 
 class CodigoDeLasLambdas(unittest.TestCase):
+    def test_cfnresponse_se_importa_en_su_propia_linea(self):
+        # CloudFormation solo incluye el modulo si el codigo dice exactamente "import cfnresponse".
+        # Junto a otros modulos la funcion no arranca y el stack se queda esperando.
+        for nombre, r in recursos(PRINCIPAL, 'AWS::Lambda::Function').items():
+            codigo = r['Properties']['Code']['ZipFile']
+            if 'cfnresponse' in codigo:
+                with self.subTest(funcion=nombre):
+                    self.assertRegex(codigo, r'(?m)^import cfnresponse$')
+
     def test_el_codigo_inline_compila_y_cabe_en_el_limite(self):
         funciones = recursos(PRINCIPAL, 'AWS::Lambda::Function')
         self.assertEqual(len(funciones), 7)

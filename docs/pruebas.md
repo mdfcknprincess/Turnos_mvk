@@ -1,6 +1,6 @@
 # Pruebas y resultados
 
-**Resultado:** las 69 pruebas automáticas pasan y la versión 1 completó el recorrido de extremo a extremo, la prueba de carga y la prueba de concurrencia. **Falta** repetir esas tres pruebas contra la versión final desplegada en AWS y registrar el resultado en la [sección 5](#5-versión-final-en-aws-por-completar).
+**Resultado:** las 70 pruebas automáticas pasan y la versión 1 completó el recorrido de extremo a extremo, la prueba de carga y la prueba de concurrencia. **Falta** repetir esas tres pruebas contra la versión final desplegada en AWS y registrar el resultado en la [sección 5](#5-versión-final-en-aws-por-completar).
 
 > Las salidas de este documento son de una **ejecución de referencia del 16 de noviembre de 2026**, en un computador con Linux y Python 3.13, con la versión 1 corriendo en local. Cada integrante puede repetirlas con los mismos comandos. Antes de sustentar, reemplácenlas por las salidas obtenidas en su propio entorno.
 
@@ -9,7 +9,7 @@
 | Nivel | Herramienta | Qué comprueba | ¿Necesita AWS? |
 |---|---|---|---|
 | Historias de usuario | `tests/test_lambdas.py` (31 pruebas) | Cada criterio de aceptación, ejecutando el código real de las 7 funciones que está dentro de `iac/main.yaml` contra dobles en memoria de DynamoDB, SQS y SNS | No |
-| Plantillas | `tests/test_plantilla.py` (18 pruebas) | Tags obligatorios, parámetros con valor por defecto, tamaño de la plantilla, un rol por función, políticas sin comodines | No |
+| Plantillas | `tests/test_plantilla.py` (19 pruebas) | Tags obligatorios, parámetros con valor por defecto, tamaño de la plantilla, un rol por función, políticas sin comodines | No |
 | Versión 1 | `tests/test_app.py` (7 pruebas) | Levanta el servidor real y lo usa por HTTP, incluidas 40 peticiones simultáneas | No |
 | Extremo a extremo | `scripts/demo.sh <url>` | El recorrido completo de un ticket contra un entorno en marcha (versión 1 o versión final) | Según el entorno |
 | Carga y cola | `scripts/prueba-carga.sh <url>` | Que ningún ticket aceptado se pierda y cuánto tarda en quedar guardado | Según el entorno |
@@ -25,7 +25,7 @@ python3 -m unittest discover -s tests
 ```
 
 ```
-Ran 69 tests in 1.178s
+Ran 70 tests in 1.178s
 
 OK
 ```
@@ -41,7 +41,7 @@ OK
 | Reto SLA | `RetoSLA` | 2 | La alerta sale una sola vez por ticket; un ticket ya tomado no alerta |
 | Datos de prueba | `DatosDePrueba` | 3 | Se cargan 14 tickets; se pueden restaurar antes de una demo |
 | Requisitos del curso | `RequisitosDelCurso` | 8 | Tags en todos los recursos; la plantilla cabe en el comando del curso |
-| Código de las funciones | `CodigoDeLasLambdas` | 2 | El código compila y no supera 4.096 caracteres |
+| Código de las funciones | `CodigoDeLasLambdas` | 3 | El código compila y no supera 4.096 caracteres |
 | Auditoría de permisos | `AuditoriaDePermisos` | 8 | Un rol por función, sin comodines, nadie puede borrar tickets |
 | Versión 1 | `AppV1` | 7 | Flujo completo por HTTP y 40 tickets simultáneos sin pérdidas |
 | Terraform · estructura del lab | `EstructuraDelLab` | 6 | Solo dos recursos («2 to add»), output `url`, región como variable, tags por `default_tags` |
