@@ -94,7 +94,7 @@ Completar después de tener el entorno desplegado unos días (Cost Explorer → 
 
 | Periodo | Costo real (USD) | Servicio más costoso | Observación |
 |---|---|---|---|
-| _por completar_ | | | |
+| Hasta el 10 dic. 2026 | 1,70 de un saldo de 50 | Sin detalle | Gasto acumulado del laboratorio de AWS Academy. Incluye otros laboratorios del curso, así que no es el costo de este proyecto ([captura](../evidencias/aws-saldo-laboratorio.png)) |
 
 ## Fuentes de precios
 
