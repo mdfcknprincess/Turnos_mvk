@@ -86,7 +86,7 @@ Después del primer despliegue el jefe recibe un correo de AWS para **confirmar 
 
 ```bash
 pip install pyyaml
-python3 -m unittest discover -s tests       # 69 pruebas automáticas
+python3 -m unittest discover -s tests       # 70 pruebas automáticas
 ./scripts/demo.sh <ApiUrl>                  # recorrido de extremo a extremo
 ./scripts/prueba-carga.sh <ApiUrl> 60 5     # ningún ticket aceptado se pierde
 ```
