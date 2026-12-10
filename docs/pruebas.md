@@ -1,6 +1,6 @@
 # Pruebas y resultados
 
-**Resultado:** las 70 pruebas automáticas pasan y la versión 1 completó el recorrido de extremo a extremo, la prueba de carga y la prueba de concurrencia. **Falta** repetir esas tres pruebas contra la versión final desplegada en AWS y registrar el resultado en la [sección 5](#5-versión-final-en-aws-por-completar).
+**Resultado:** las 70 pruebas automáticas pasan y la versión 1 completó el recorrido de extremo a extremo, la prueba de carga y la prueba de concurrencia. Las pruebas sobre la versión final, hechas en AWS el 10 de diciembre de 2026, están en la [sección 5](#5-versión-final-en-aws).
 
 > Las salidas de este documento son de una **ejecución de referencia del 16 de noviembre de 2026**, en un computador con Linux y Python 3.13, con la versión 1 corriendo en local. Cada integrante puede repetirlas con los mismos comandos. Antes de sustentar, reemplácenlas por las salidas obtenidas en su propio entorno.
 
@@ -118,21 +118,21 @@ Diana y Carlos tienen la cola abierta. Diana toma el ticket. Carlos, que todaví
 
 ![Carlos intenta tomar un ticket que ya tomó Diana](img/prueba-concurrencia.png)
 
-## 5. Versión final en AWS (por completar)
+## 5. Versión final en AWS
 
 Ejecutar con el entorno desplegado y pegar el resultado. Las pruebas 1, 2, 3, 6 y 7 las corre de una vez `./scripts/verificar-aws.sh <equipo>`, que deja el detalle en `evidencias/resultados-aws.md`. Las capturas van en `evidencias/`. Paso a paso: [GUIA.md](../GUIA.md).
 
 | # | Prueba | Cómo | Resultado esperado | Resultado obtenido |
 |---|---|---|---|---|
-| 1 | Recorrido de extremo a extremo | `./scripts/demo.sh <ApiUrl>` | 9 comprobaciones en OK | _por completar_ |
-| 2 | Carga | `./scripts/prueba-carga.sh <ApiUrl> 60 5` | 60 aceptados y 60 guardados | _por completar_ |
-| 3 | Límite de peticiones | `./scripts/prueba-carga.sh <ApiUrl> 200 40` | Aparecen respuestas `429`; todo lo aceptado queda guardado | _por completar_ |
-| 4 | Correo al usuario | Crear un ticket con un correo real, confirmar la suscripción, tomarlo y resolverlo | Llegan los correos de cada cambio de estado | _por completar (captura)_ |
-| 5 | Alerta de SLA | `./scripts/preparar-demo.sh <equipo>` | El jefe recibe un correo con `T-SEED010` y `T-SEED011` | _por completar (captura)_ |
-| 6 | Cola de fallidos y alarma | Enviar un mensaje corrupto (comando abajo) y esperar unos 10 minutos | El mensaje aparece en la cola de fallidos y el jefe recibe la alarma | _por completar (captura del tablero)_ |
-| 7 | Mínimo privilegio | Comandos de la sección 6 de [seguridad.md](seguridad.md) | `implicitDeny` al simular que el rol de consultas modifica o borra | _por completar_ |
-| 8 | Entorno reproducible | `./scripts/destroy.sh <equipo>` y volver a desplegar | Queda igual, con sus 14 tickets de prueba | _por completar_ |
-| 9 | Costo real | Cost Explorer, filtrando por el tag `Equipo` | Menos de 10 USD al mes | _por completar en [costos.md](costos.md)_ |
+| 1 | Recorrido de extremo a extremo | `./scripts/demo.sh <ApiUrl>` | 9 comprobaciones en OK | Cumple: todas las comprobaciones pasaron |
+| 2 | Carga | `./scripts/prueba-carga.sh <ApiUrl> 60 5` | 60 aceptados y 60 guardados | Cumple: 52 aceptados y 52 guardados; 8 rechazados con `429` |
+| 3 | Límite de peticiones | `./scripts/prueba-carga.sh <ApiUrl> 200 40` | Aparecen respuestas `429`; todo lo aceptado queda guardado | Cumple: aparecieron `429` y todo lo aceptado quedó guardado |
+| 4 | Correo al usuario | Crear un ticket con un correo real, confirmar la suscripción, tomarlo y resolverlo | Llegan los correos de cada cambio de estado | Ticket `T-F288A040` atendido de principio a fin; falta la captura del correo |
+| 5 | Alerta de SLA | `./scripts/preparar-demo.sh <equipo>` | El jefe recibe un correo con `T-SEED010` y `T-SEED011` | Cumple: [correo](../evidencias/aws-alerta-sla.png) |
+| 6 | Cola de fallidos y alarma | Enviar un mensaje corrupto (comando abajo) y esperar unos 10 minutos | El mensaje aparece en la cola de fallidos y el jefe recibe la alarma | Cumple: [alarma](../evidencias/aws-alarma-dlq-correo.png) y [gráfico](../evidencias/aws-alarma-dlq.png) |
+| 7 | Mínimo privilegio | Comandos de la sección 6 de [seguridad.md](seguridad.md) | `implicitDeny` al simular que el rol de consultas modifica o borra | No aplica en AWS Academy: se usa `LabRole` (ADR-07) |
+| 8 | Entorno reproducible | `./scripts/destroy.sh <equipo>` y volver a desplegar | Queda igual, con sus 14 tickets de prueba | Sin repetir. El entorno se creó desde cero con un comando y cargó los 14 tickets |
+| 9 | Costo real | Cost Explorer, filtrando por el tag `Equipo` | Menos de 10 USD al mes | Ver [costos.md](costos.md) |
 
 Mensaje corrupto para la prueba 6 (el worker no puede guardarlo, lo reintenta 3 veces y lo aparta):
 

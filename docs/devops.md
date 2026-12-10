@@ -6,7 +6,7 @@ Cómo se lleva un cambio de una línea de código hasta la mesa de ayuda en prod
 
 | Letra | Qué significa | Cómo lo hacemos aquí | Evidencia |
 |---|---|---|---|
-| **C**ultura | Responsabilidad compartida, errores sin culpables | Las tres integrantes despliegan y pueden reparar. Un build rojo se revisa en equipo: se busca la causa, no a la persona | Historial de builds en Jenkins |
+| **C**ultura | Responsabilidad compartida, errores sin culpables | Cualquier integrante puede desplegar y reparar siguiendo la guía. Un build rojo se revisa en equipo: se busca la causa, no a la persona | Historial de builds en Jenkins |
 | **A**utomatización | Construir, probar y desplegar sin pasos manuales | Jenkins (versión 1) y GitHub Actions (versión final) hacen todo el recorrido. La infraestructura sale de código: CloudFormation y Terraform | [`Jenkinsfile`](../Jenkinsfile), [`.github/workflows/`](../.github/workflows/), [`iac/`](../iac/) |
 | **L**ean | Lotes pequeños, sin esperas | Un cambio por commit o pull request. El pipeline tarda minutos, así que no se acumulan cambios para «el día del despliegue» | Commits pequeños en `main` |
 | **M**edición | Decidir con datos | Métricas DORA (sección 3) y tablero de CloudWatch con alarma de mensajes fallidos | [decisiones.md · ADR-08](decisiones.md) |
@@ -24,7 +24,7 @@ Cómo se lleva un cambio de una línea de código hasta la mesa de ayuda en prod
 
 Los pasos 1 a 3 son **integración continua** (CI); los pasos 4 y 5, **despliegue continuo** (CD). Usamos *despliegue* continuo y no solo *entrega* continua: si todo pasa, el cambio llega a producción sin que nadie apruebe a mano. La aprobación humana está antes, en la revisión del pull request.
 
-**Si una etapa falla, las siguientes no se ejecutan:** el sitio público sigue con la versión anterior. Lo comprobamos en el Lab 05 renombrando `frontend/index.html`: la etapa de pruebas quedó en rojo y el sitio no se cayó.
+**Si una etapa falla, las siguientes no se ejecutan:** el sitio público sigue con la versión anterior. El Lab 05 propone comprobarlo renombrando `frontend/index.html`; ese ejercicio en Jenkins está pendiente.
 
 ### Seguridad dentro del pipeline (DevSecOps)
 
@@ -44,10 +44,10 @@ Cómo las medimos con lo que ya tenemos, sin herramientas extra.
 
 | Métrica | Cómo se mide aquí | Antes (proceso por correo, despliegue manual) | Ahora |
 |---|---|---|---|
-| **Frecuencia de despliegue** | Builds verdes de Jenkins por semana · ejecuciones exitosas de `cd.yml` | No había despliegues: la «aplicación» era el buzón | [completar: N por semana] |
-| **Tiempo de entrega** | Hora del commit → hora en que termina la etapa *Verificar* (aparece en la consola del build) | — | [completar: ~X minutos] |
-| **Tasa de fallas** | Despliegues que obligaron a revertir ÷ despliegues totales | — | [completar] |
-| **Tiempo de recuperación** | Desde que se detecta la falla hasta el build verde siguiente (revertir el commit) | — | [completar: ~X minutos] |
+| **Frecuencia de despliegue** | Builds verdes de Jenkins por semana · ejecuciones exitosas de `cd.yml` | No había despliegues: la «aplicación» era el buzón | 2 despliegues en AWS el 10 de diciembre de 2026, con `scripts/deploy.sh` |
+| **Tiempo de entrega** | Hora del commit → hora en que termina la etapa *Verificar* (aparece en la consola del build) | — | Menos de 3 minutos, del commit de la corrección (13:30 UTC) al sistema en línea (13:33) |
+| **Tasa de fallas** | Despliegues que obligaron a revertir ÷ despliegues totales | — | 1 de 2: el primer despliegue falló por la importación de `cfnresponse` (#26) |
+| **Tiempo de recuperación** | Desde que se detecta la falla hasta el build verde siguiente (revertir el commit) | — | Unos 33 minutos, de la falla (13:00 UTC) al sistema en línea (13:33) |
 
 Volver atrás en la versión 1 sin esperar un build: `docker rm -f soporte-ti && docker run -d --name soporte-ti --restart unless-stopped -p 80:8080 -v soporte-datos:/data gtn-app:<N-anterior>`.
 

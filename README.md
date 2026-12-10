@@ -1,4 +1,4 @@
-# 🏷️ [NOMBRE DEL EQUIPO] — Proyecto 10: Turnos y cola de soporte TI
+# 🏷️ Turnos MVK — Proyecto 10: Turnos y cola de soporte TI
 
 > Curso **GTN-2026-2** · Gestión de Tecnologías en la Nube
 >
@@ -10,10 +10,11 @@ Mesa de ayuda en AWS que reemplaza la atención por correo. El usuario reporta u
 |---|---|
 | Proyecto | 10 — Turnos y cola de soporte TI |
 | Integrantes | Manuela Carmona Palacio ([1054858286]) · Valeria Buriticá ([1055754781]) · Karen Julieth Castaño Trujillo ([1055752702]) |
-| URL demo | [pegar el Output `SitioWebUrl` del stack] |
-| Instancia (versión Docker + Jenkins) | [pegar `http://<IP o DNS público de la EC2>`] |
-| Costo mensual real | USD [valor de Cost Explorer] (estimado: ≈ USD 0,9 · objetivo: USD 10) |
-| Despliegue | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-[equipo] --capabilities CAPABILITY_NAMED_IAM` |
+| URL demo | http://gtn-turnosmvk-bucketsitio-zvf68uyfvq1f.s3-website-us-east-1.amazonaws.com |
+| Instancia (versión 1, Docker) | http://ec2-98-85-250-226.compute-1.amazonaws.com (versión Docker, desplegada con `iac/servidor.yaml`; la dirección cambia si la instancia se detiene) |
+| Costo mensual real | Estimado: ≈ USD 0,9 · objetivo: USD 10. Gasto del laboratorio: [docs/costos.md](docs/costos.md#7-costo-real-medido) |
+| Despliegue | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-turnosmvk --capabilities CAPABILITY_NAMED_IAM` |
+| Informe | [docs/informe/Informe_Mesa_de_Soporte_TI.pdf](docs/informe/Informe_Mesa_de_Soporte_TI.pdf) |
 | Presentación | [docs/presentacion.pdf](docs/presentacion.pdf) · [versión editable .pptx](docs/presentacion.pptx) |
 
 ## 📋 Ficha del caso
