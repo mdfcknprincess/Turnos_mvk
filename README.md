@@ -9,9 +9,9 @@ Mesa de ayuda en AWS que reemplaza la atención por correo. El usuario reporta u
 | Campo | Valor |
 |---|---|
 | Proyecto | 10 — Turnos y cola de soporte TI |
-| Integrantes | Manuela Carmona Palacio ([1054858286]) · Valeria Buriticá ([1055754781]) · Karen Julieth Castaño Trujillo ([1055752702]) |
+| Integrantes | Manuela Carmona Palacio · Valeria Buriticá · Karen Julieth Castaño Trujillo |
 | URL demo | http://gtn-turnosmvk-bucketsitio-zvf68uyfvq1f.s3-website-us-east-1.amazonaws.com |
-| Instancia (versión 1, Docker) | http://ec2-98-85-250-226.compute-1.amazonaws.com (versión Docker, desplegada con `iac/servidor.yaml`; la dirección cambia si la instancia se detiene) |
+| Versión 1 (servidor propio con Docker y Jenkins) | Se levanta para cada demostración con `./scripts/lab-jenkins.sh` y después se destruye |
 | Costo mensual real | Estimado: ≈ USD 0,9 · objetivo: USD 10. Gasto del laboratorio: [docs/costos.md](docs/costos.md#7-costo-real-medido) |
 | Despliegue | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-turnosmvk --capabilities CAPABILITY_NAMED_IAM` |
 | Informe | [docs/informe/Informe_Mesa_de_Soporte_TI.pdf](docs/informe/Informe_Mesa_de_Soporte_TI.pdf) |
