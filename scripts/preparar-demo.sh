@@ -21,6 +21,18 @@ salida() {
     --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text
 }
 
+# Sin estas dos conexiones los tickets entran a la cola pero no se guardan, o no se avisa por correo
+echo "== Conexiones entre servicios (deben decir Enabled):"
+for F in worker notificar; do
+  aws lambda list-event-source-mappings --function-name "${STACK}-$F" \
+    --query "EventSourceMappings[].[UUID,State,LastProcessingResult]" --output text |
+  while read -r ID ESTADO RESULTADO; do
+    echo "$F: $ESTADO ($RESULTADO)"
+    if [[ "$ESTADO" == Disabled ]]; then
+      aws lambda update-event-source-mapping --uuid "$ID" --enabled --query State --output text | sed "s/^/$F: reactivada, ahora /"
+    fi
+  done
+done
 echo "== Datos de prueba restaurados:"
 invocar semilla
 sleep 3   # el indice por estado tarda un instante en reflejar los cambios

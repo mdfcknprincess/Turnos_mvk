@@ -32,6 +32,10 @@ Mesa de ayuda en AWS que reemplaza la atención por correo. El usuario reporta u
 
 ![Arquitectura](docs/arquitectura.png)
 
+La misma arquitectura con los íconos oficiales de AWS. Lo planeado está en línea punteada:
+
+![Arquitectura con íconos oficiales de AWS](docs/arquitectura-aws.png)
+
 **Recorrido de un ticket:** `POST /tickets` valida y deja el ticket en SQS (responde `202` de inmediato) → el *worker* lo guarda en DynamoDB como `PENDIENTE` → el agente lo ve en su cola (el más antiguo primero), lo **toma** y lo **resuelve** → cada cambio de estado le envía un correo al usuario → cada hora se revisa el SLA y se alerta al jefe.
 
 Explicación del patrón cola: [docs/patron-cola.md](docs/patron-cola.md)
