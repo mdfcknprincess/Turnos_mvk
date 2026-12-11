@@ -24,7 +24,7 @@ Cómo se lleva un cambio de una línea de código hasta la mesa de ayuda en prod
 
 Los pasos 1 a 3 son **integración continua** (CI); los pasos 4 y 5, **despliegue continuo** (CD). Usamos *despliegue* continuo y no solo *entrega* continua: si todo pasa, el cambio llega a producción sin que nadie apruebe a mano. La aprobación humana está antes, en la revisión del pull request.
 
-**Si una etapa falla, las siguientes no se ejecutan:** el sitio público sigue con la versión anterior. El Lab 05 propone comprobarlo renombrando `frontend/index.html`; ese ejercicio en Jenkins está pendiente.
+**Si una etapa falla, las siguientes no se ejecutan:** el sitio público sigue con la versión anterior. Lo comprobamos el 11 de diciembre de 2026 renombrando `frontend/index.html`: el build #3 falló en la etapa *Pruebas* y el sitio siguió en línea ([etapas](../evidencias/J2.png)).
 
 ### Seguridad dentro del pipeline (DevSecOps)
 
@@ -53,13 +53,18 @@ Volver atrás en la versión 1 sin esperar un build: `docker rm -f soporte-ti &&
 
 ## 4. Configurar Jenkins (Lab 05)
 
-1. Jenkins se instala solo con Terraform: `instalar_jenkins = true` y `ip_admin = "<su IP>/32"` en `iac/terraform/terraform.tfvars`. El script de arranque instala Java, Jenkins y pip, agrega Jenkins al grupo `docker` y escribe la clave inicial en el log de consola (`terraform output jenkins_clave_inicial`).
+1. Jenkins se instala solo con Terraform: `instalar_jenkins = true` y `ip_admin = "<su IP>/32"` en `iac/terraform/terraform.tfvars`. El script [`scripts/instalar-jenkins.sh`](../scripts/instalar-jenkins.sh) instala Jenkins con sus complementos, crea el usuario y el pipeline, y lanza el primer build. Desde CloudShell, todo se hace con `./scripts/lab-jenkins.sh <equipo> <su IP>`.
 2. El puerto **8080** queda abierto **solo para la IP del equipo**; una prueba automática impide abrirlo a `0.0.0.0/0`.
-3. *New Item → Pipeline*, nombre `clasegtn`. *Pipeline script from SCM → Git*, URL del fork, rama `main`, *Script Path* `Jenkinsfile`.
-4. *Build Now* una vez: a partir de ahí el `triggers { pollSCM(...) }` del `Jenkinsfile` queda activo solo.
-5. Probar: editar el título en `frontend/index.html` desde GitHub, esperar dos minutos y recargar `http://<IP>`.
+3. El flujo `Jenkins` de GitHub Actions repite esa instalación en Amazon Linux 2023 y exige que el primer build termine en verde.
 
-**Evidencias:** `evidencias/lab05-builds-rojo-verde.png` (historial con un build rojo y uno verde) y `evidencias/lab05-titulo-cambiado.png`.
+| Build | Cambio | Resultado |
+|---|---|---|
+| #1 | Primera ejecución | Aprobado |
+| #2 | Título nuevo en `index.html` | Aprobado: apareció solo en el sitio |
+| #3 | `index.html` renombrado a propósito | Falló en *Pruebas*; el sitio no se cayó |
+| #4 | Corrección | Aprobado 2 min 28 s después del push |
+
+**Evidencias:** [plan de Terraform](../evidencias/J1.png) · [etapas de los cuatro builds](../evidencias/J2.png) · [título desplegado](../evidencias/J4.png).
 
 ## 5. Caso de la semana: la cooperativa de ahorro
 

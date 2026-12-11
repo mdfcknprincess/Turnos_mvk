@@ -104,13 +104,7 @@ resource "aws_instance" "web" {
     echo "Mesa de Soporte TI v1 (Terraform) en marcha"
     %{if var.instalar_jenkins~}
     # ---- Jenkins (Lab 05). Va despues de la app: si algo falla aqui, la pagina sigue arriba
-    dnf install -y java-21-amazon-corretto-headless python3-pip
-    curl -fsSL -o /etc/yum.repos.d/jenkins.repo https://pkg.jenkins.io/rpm-stable/jenkins.repo
-    dnf install -y jenkins
-    usermod -aG docker jenkins
-    systemctl enable --now jenkins
-    for i in $(seq 1 60); do [ -f /var/lib/jenkins/secrets/initialAdminPassword ] && break; sleep 5; done
-    echo "JENKINS_CLAVE_INICIAL=$(cat /var/lib/jenkins/secrets/initialAdminPassword)" > /dev/console
+    bash scripts/instalar-jenkins.sh '${var.repo_url}' '${var.rama}'
     %{endif~}
   EOF
 

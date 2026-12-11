@@ -63,62 +63,25 @@ Pruebas que necesitan a una persona. Guarden las capturas en `evidencias/` con e
 
 ## 4. Servidor con Terraform y Jenkins (Labs 05 y 06)
 
-En el mismo CloudShell, instalar Terraform (una sola vez):
+Averigüen la IP pública del navegador en https://checkip.amazonaws.com y ejecuten en CloudShell:
 
 ```bash
-mkdir -p ~/bin && cd ~
-wget -q https://releases.hashicorp.com/terraform/1.9.8/terraform_1.9.8_linux_amd64.zip
-unzip -o terraform_1.9.8_linux_amd64.zip -d ~/bin/ && rm terraform_1.9.8_linux_amd64.zip
-terraform -version
+cd ~/Turnos_mvk && git pull
+./scripts/lab-jenkins.sh <equipo> <su-ip>      # muestra el plan (2 to add) y pide confirmar con "si"
+./scripts/lab-jenkins.sh <equipo> clave        # unos 8 minutos después: dirección, usuario y clave
 ```
 
-Averiguar la IP pública **del computador donde usan el navegador**: abran https://checkip.amazonaws.com en ese navegador. No es la IP de CloudShell.
+## 5. Probar el pipeline de Jenkins
+
+Jenkins ya trae creado el trabajo `turnos-mvk`, con su primer build en marcha. Para probarlo, cambien un título en `frontend/index.html` desde GitHub y esperen unos 4 minutos. Para usar otra rama y no tocar `main`, agréguenla al final: `./scripts/lab-jenkins.sh <equipo> <su-ip> demo-jenkins`.
+
+## 6. Destruir
 
 ```bash
-cd ~/Turnos_mvk/iac/terraform
-cat > terraform.tfvars <<'EOF'
-equipo           = "<equipo>"
-repo_url         = "https://github.com/mdfcknprincess/Turnos_mvk.git"
-perfil_instancia = "LabInstanceProfile"
-tipo_instancia   = "t3.small"
-instalar_jenkins = true
-ip_admin         = "<su-ip>/32"
-EOF
-terraform init
-terraform fmt -check && terraform validate
-terraform plan        # 📸 lab06-plan.png: debe decir "Plan: 2 to add, 0 to change, 0 to destroy"
-terraform apply       # escribir yes
-terraform output
+./scripts/lab-jenkins.sh <equipo> destruir
 ```
 
-- `url`: la mesa de ayuda, en 2–3 minutos.
-- `jenkins_url`: Jenkins, en unos 5 minutos.
-- La clave inicial de Jenkins aparece en el log de consola, que se actualiza con algunos minutos de retraso: copien el comando de `terraform output jenkins_clave_inicial` y ejecútenlo hasta que muestre `JENKINS_CLAVE_INICIAL=...`. Otra vía: consola de EC2 → la instancia → **Connect → Session Manager** → `sudo cat /var/lib/jenkins/secrets/initialAdminPassword`.
-
-> `t3.small` cuesta unos 0,02 USD por hora. Al terminar la sesión hagan `terraform destroy` (paso 6) para no gastar el presupuesto del laboratorio.
-
-## 5. Configurar el pipeline de Jenkins (Lab 05)
-
-1. Abrir `jenkins_url`, pegar la clave, **Install suggested plugins** y crear un usuario.
-2. **New Item** → nombre `clasegtn` → **Pipeline** → OK.
-3. En *Pipeline*: **Pipeline script from SCM** → **Git** → URL `https://github.com/mdfcknprincess/Turnos_mvk.git` → rama `*/main` → *Script Path* `Jenkinsfile` → **Save**.
-4. **Build Now**. El primer build tarda unos 10 minutos porque descarga Gitleaks, Terraform y Trivy. Todas las etapas deben quedar en verde. Desde aquí, el `Jenkinsfile` deja activo el sondeo a GitHub cada ~2 minutos.
-5. **Despliegue sin manos:** en GitHub, editar `frontend/index.html` desde el navegador, cambiar un título visible y hacer *Commit* a `main`. Esperar unos 3 minutos sin tocar nada y recargar `url`. 📸 `lab05-titulo-cambiado.png`
-6. **Romper a propósito:** en GitHub, renombrar `frontend/index.html` a `frontend/inicio.html` y hacer commit. El build queda en rojo y el sitio **no** se cae. Volver a renombrarlo: el build vuelve a verde. 📸 `lab05-builds-rojo-verde.png` (historial de builds)
-
-> Cada commit a `main` lo prueba también el CI de GitHub. Para los cambios de los pasos 5 y 6 no hace falta pull request: son el ejercicio del laboratorio.
-
-## 6. Cambiar, destruir y recrear (Lab 06)
-
-```bash
-cd ~/Turnos_mvk/iac/terraform
-terraform destroy     # todo desaparece
-terraform apply       # vuelve idéntico (otra IP: volver a mirar terraform output)
-```
-
-📸 `lab06-sitio-recreado.png`: el sitio en la nueva `url` tras recrearlo. Si quieren el ejercicio del tag, cambien `tags = { Name = ... }` en `main.tf`, corran `terraform plan` y verán `1 to change` (se edita sin reemplazar la instancia).
-
-**Al terminar la sesión:** `terraform destroy` y **End Lab**. El stack serverless del paso 2 puede quedarse: sin uso cuesta casi cero.
+El stack serverless del paso 2 puede quedarse: sin uso cuesta casi cero.
 
 ## 7. Completar los datos reales
 
