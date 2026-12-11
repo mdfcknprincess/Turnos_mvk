@@ -1,0 +1,47 @@
+# Prueba de verdad el Jenkins del proyecto: lo instala en Amazon Linux 2023, con el mismo script que
+# usa la instancia EC2, y comprueba que el primer build del Jenkinsfile termina en verde.
+# Tarda varios minutos: solo corre cuando cambia algo que le afecta, o a mano.
+name: Jenkins
+
+on:
+  pull_request:
+    paths: ['Jenkinsfile', 'scripts/instalar-jenkins.sh', '.github/workflows/jenkins.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  primer-build:
+    name: Instalar Jenkins y ejecutar el pipeline
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RAMA: ${{ github.head_ref || github.ref_name }}
+      REPO: https://github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v5
+      - name: Instalar Jenkins en Amazon Linux 2023
+        run: |
+          sudo mkdir -p /var/lib/jenkins && sudo chmod 666 /var/run/docker.sock
+          docker run -d --name jenkins --network host -e SIN_SYSTEMD=1 -e REPO -e RAMA \
+            -v /var/run/docker.sock:/var/run/docker.sock -v /var/lib/jenkins:/var/lib/jenkins \
+            -v "$PWD/scripts:/scripts:ro" public.ecr.aws/amazonlinux/amazonlinux:2023 sleep infinity
+          docker exec jenkins dnf install -y -q docker git shadow-utils util-linux
+          docker exec jenkins bash -c 'bash /scripts/instalar-jenkins.sh "$REPO" "$RAMA"' | sed 's/clave: .*/clave: ***/'
+      - name: Esperar el primer build
+        run: |
+          api() { curl -s -u "admin:$(sudo cat /var/lib/jenkins/clave-admin)" "http://localhost:8080/job/turnos-mvk/lastBuild/$1"; }
+          for _ in $(seq 1 100); do
+            R=$(api 'api/json?tree=result' | grep -oE 'SUCCESS|FAILURE|ABORTED|UNSTABLE' || true)
+            [ -n "$R" ] && break; sleep 10
+          done
+          api consoleText | tail -n 150
+          echo "Resultado: ${R:-sin terminar}"
+          [ "$R" = SUCCESS ]
+      - name: La aplicacion desplegada por Jenkins responde
+        run: curl -fsS http://localhost/salud
+      - name: El sondeo a GitHub quedo activo
+        run: sudo grep -A2 SCMTrigger /var/lib/jenkins/jobs/turnos-mvk/config.xml
+      - if: failure()
+        run: docker exec jenkins tail -n 80 /tmp/jenkins.log

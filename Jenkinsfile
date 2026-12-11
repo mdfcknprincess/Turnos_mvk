@@ -1,7 +1,7 @@
 // Pipeline del curso, adaptado a este proyecto.
-// Corre en el Jenkins instalado en la EC2 del proyecto (alli estan docker, pip y la CLI de AWS).
+// Corre en el Jenkins instalado en la EC2 del proyecto (scripts/instalar-jenkins.sh).
 // Los cinco pasos del flujo DevOps: codigo -> construir -> probar -> publicar -> desplegar.
-// Los escaneres (Gitleaks, Trivy) y Terraform corren en contenedores: no hay que instalarlos.
+// Todas las herramientas corren en contenedores: la instancia solo necesita Docker y Git.
 pipeline {
   agent any
 
@@ -17,6 +17,7 @@ pipeline {
   environment {
     IMAGEN  = "gtn-app"
     VERSION = "${env.BUILD_NUMBER}"
+    PYTHON  = "public.ecr.aws/docker/library/python:3.12-slim"   // la misma version que usa Lambda
   }
 
   stages {
@@ -29,10 +30,11 @@ pipeline {
     }
     stage('Validar IaC') {
       steps {
-        sh 'pip install cfn-lint 2>/dev/null || pip3 install --user cfn-lint'
-        sh 'cfn-lint iac/*.yaml || ~/.local/bin/cfn-lint iac/*.yaml'
+        // Muestra errores y advertencias; solo los errores detienen el pipeline (igual que en el CI)
+        sh '''docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$WORKSPACE:/w" -w /w $PYTHON \
+                sh -c "pip install -q --user cfn-lint && python -m cfnlint --non-zero-exit-code error iac/*.yaml"'''
         // Terraform (Lab 06): formato y sintaxis, sin credenciales ni estado
-        sh '''docker run --rm --user "$(id -u):$(id -g)" -e TF_DATA_DIR=/tmp/tf \
+        sh '''docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e TF_DATA_DIR=/tmp/tf \
                 -v "$WORKSPACE/iac/terraform:/tf" -w /tf --entrypoint sh hashicorp/terraform:1.9 \
                 -c "terraform fmt -check -diff && terraform init -backend=false -input=false && terraform validate"'''
       }
@@ -40,8 +42,8 @@ pipeline {
     stage('Pruebas') {
       // Pruebas automaticas; solo necesitan Python y PyYAML
       steps {
-        sh 'pip install pyyaml 2>/dev/null || pip3 install --user pyyaml'
-        sh 'python3 -m unittest discover -s tests'
+        sh '''docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e PYTHONDONTWRITEBYTECODE=1 -v "$WORKSPACE:/w" -w /w $PYTHON \
+                sh -c "pip install -q --user pyyaml && python -m unittest discover -s tests"'''
       }
     }
     stage('Construir imagen') {
