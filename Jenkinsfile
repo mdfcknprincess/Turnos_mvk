@@ -32,7 +32,7 @@ pipeline {
       steps {
         // Muestra errores y advertencias; solo los errores detienen el pipeline (igual que en el CI)
         sh '''docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$WORKSPACE:/w" -w /w $PYTHON \
-                sh -c "pip install -q --user cfn-lint && python -m cfnlint --non-zero-exit-code error iac/*.yaml"'''
+                sh -c "pip install -q --user --no-warn-script-location cfn-lint && /tmp/.local/bin/cfn-lint --non-zero-exit-code error iac/*.yaml"'''
         // Terraform (Lab 06): formato y sintaxis, sin credenciales ni estado
         sh '''docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e TF_DATA_DIR=/tmp/tf \
                 -v "$WORKSPACE/iac/terraform:/tf" -w /tf --entrypoint sh hashicorp/terraform:1.9 \
