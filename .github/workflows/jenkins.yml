@@ -24,9 +24,10 @@ jobs:
       - name: Instalar Jenkins en Amazon Linux 2023
         run: |
           sudo mkdir -p /var/lib/jenkins && sudo chmod 666 /var/run/docker.sock
-          docker run -d --name jenkins --network host -e SIN_SYSTEMD=1 -e REPO -e RAMA \
+          docker run -d --name jenkins --network host --tmpfs /tmp:exec,size=900m -e SIN_SYSTEMD=1 -e REPO -e RAMA \
             -v /var/run/docker.sock:/var/run/docker.sock -v /var/lib/jenkins:/var/lib/jenkins \
             -v "$PWD/scripts:/scripts:ro" public.ecr.aws/amazonlinux/amazonlinux:2023 sleep infinity
+          # /tmp de 900 MB, como en una instancia de 2 GB: con menos de 1 GiB Jenkins se pone en pausa
           docker exec jenkins dnf install -y -q docker git shadow-utils util-linux
           docker exec jenkins bash -c 'bash /scripts/instalar-jenkins.sh "$REPO" "$RAMA"' | sed 's/clave: .*/clave: ***/'
       - name: Esperar el primer build

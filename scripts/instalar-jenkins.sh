@@ -44,6 +44,9 @@ def permisos = new FullControlOnceLoggedInAuthorizationStrategy()
 permisos.setAllowAnonymousRead(false)
 j.setAuthorizationStrategy(permisos)
 j.setNumExecutors(1)
+// En Amazon Linux /tmp vive en memoria y mide la mitad de la RAM: menos del minimo de 1 GiB que
+// pide Jenkins, que por eso se pondria en pausa y dejaria los builds en la fila
+hudson.model.ComputerSet.getMonitors().replace(new hudson.node_monitors.TemporarySpaceMonitor("200MiB"))
 j.save()
 // El primer build activa el sondeo a GitHub que declara el Jenkinsfile
 def t = j.getItemByFullName('$TRABAJO')
